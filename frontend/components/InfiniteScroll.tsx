@@ -14,20 +14,29 @@ const InfiniteScroll: React.FC<InfiniteScrollProps> = ({
   children,
 }) => {
   const loaderRef = useRef<HTMLDivElement | null>(null);
+  const busyRef = useRef(false);
 
   useEffect(() => {
     if (!hasMore || loading) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
-          loadMore();
+          if (!busyRef.current && !loading) {
+            busyRef.current = true;
+            loadMore();
+
+            setTimeout(() => {
+              busyRef.current = false;
+            }, 100);
+          }
         }
       },
       { threshold: 1 },
     );
-    if (loaderRef.current) {
-      observer.observe(loaderRef.current);
-    }
+
+    if (loaderRef.current) observer.observe(loaderRef.current);
+
     return () => {
       if (loaderRef.current) observer.unobserve(loaderRef.current);
     };
